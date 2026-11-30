@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from custom_components.homeconnect_ws.cavity import is_multi_cavity
 from custom_components.homeconnect_ws.helpers import merge_dicts
 
 from .common import COMMON_ENTITY_DESCRIPTIONS
@@ -86,7 +88,48 @@ def get_available_entities(appliance: HomeAppliance) -> EntityDescriptions:
                     all_subscribed_entities.update(description.entities)
                 if appliance_entities.issuperset(all_subscribed_entities):
                     available_entities[description_type].append(description)
+
+    if is_multi_cavity(appliance):
+        _disable_shared_program_slot(available_entities)
     return available_entities
+
+
+# Appliance-level entities that a multi-cavity oven's cavity child devices replace.
+# They act on or report the shared program slot (or aggregate all cavities), so on
+# multi-cavity ovens they are created disabled; existing registry entries are kept.
+SHARED_PROGRAM_SLOT_KEYS = frozenset(
+    {
+        "select_program",
+        "sensor_active_program",
+        "button_start_program",
+        "button_pause_program",
+        "button_resume_program",
+        "button_abort_program",
+        "number_duration",
+        "number_start_in",
+        "sensor_start_in",
+        "sensor_remaining_program_time",
+        "sensor_elapsed_program_time",
+        "sensor_program_progress",
+        "sensor_heatup_progress",
+        "number_oven_setpoint_temperature",
+        "switch_oven_fast_pre_heat",
+        "select_oven_level",
+        "select_pyrolysis_level",
+        "binary_sensor_door_state",
+        "sensor_door_state",
+    }
+)
+
+
+def _disable_shared_program_slot(available_entities: _EntityDescriptionsType) -> None:
+    for description_type, descriptions in available_entities.items():
+        available_entities[description_type] = [
+            replace(description, entity_registry_enabled_default=False)
+            if description.key in SHARED_PROGRAM_SLOT_KEYS and description.sub_device is None
+            else description
+            for description in descriptions
+        ]
 
 
 __all__ = [

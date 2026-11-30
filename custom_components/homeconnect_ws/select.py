@@ -77,6 +77,9 @@ class HCSelect(HCEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         if self._rev_options:
             option = self._rev_options[option]
+        if self.entity_description.set_value_fn is not None:
+            await self.entity_description.set_value_fn(self._runtime_data, option)
+            return
         await self._entity.set_value(option)
 
 
@@ -100,6 +103,9 @@ class HCProgram(HCSelect):
 
     @property
     def current_option(self) -> list[str] | None:
+        if self.entity_description.value_fn is not None:
+            program = self.entity_description.value_fn(self._runtime_data)
+            return self._programs.get(program.name, program.name) if program else None
         if self._runtime_data.appliance.selected_program:
             if self._runtime_data.appliance.selected_program.name in self._programs:
                 return self._programs[self._runtime_data.appliance.selected_program.name]
@@ -109,7 +115,9 @@ class HCProgram(HCSelect):
     @error_decorator
     async def async_select_option(self, option: str) -> None:
         selected_program = self._runtime_data.appliance.programs[self._rev_programs[option]]
-        if selected_program.execution in (Execution.SELECT_ONLY, Execution.SELECT_AND_START):
+        if self.entity_description.set_value_fn is not None:
+            await self.entity_description.set_value_fn(self._runtime_data, selected_program)
+        elif selected_program.execution in (Execution.SELECT_ONLY, Execution.SELECT_AND_START):
             await selected_program.select()
         elif selected_program.execution == Execution.START_ONLY:
             await selected_program.start()

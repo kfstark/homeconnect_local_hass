@@ -27,6 +27,7 @@ from homeconnect_websocket import (
     parse_device_description,
 )
 
+from .cavity import CavityData, get_program_defaults, is_multi_cavity, track_cavity_state
 from .const import (
     CONF_APPLIANCE_INFO,
     CONF_DESCRIPTION_FILENAME,
@@ -68,6 +69,7 @@ class HCData:
     device_info: DeviceInfo
     available_entity_descriptions: _EntityDescriptionsType
     coordinator: HomeConnectCoordinator
+    cavity_data: CavityData
 
 
 @dataclass
@@ -227,7 +229,12 @@ async def async_setup_entry(
         device_info=device_info,
         available_entity_descriptions=available_entities,
         coordinator=coordinator,
+        cavity_data=CavityData(get_program_defaults(appliance, description)),
     )
+    if is_multi_cavity(appliance):
+        config_entry.async_on_unload(
+            track_cavity_state(appliance, config_entry.runtime_data.cavity_data)
+        )
 
     await coordinator.async_config_entry_first_refresh()
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)

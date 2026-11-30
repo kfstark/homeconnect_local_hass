@@ -34,6 +34,15 @@ To use this integration, you must first create a Home Connect account and connec
 - Select Appliance: Select the Appliance you want to setup
 - Host / IP-Address: Manually enter your Appliance Hostname or IP-Address
 
+## Ovens with multiple cavities
+
+On ovens with more than one cavity (for example double wall ovens), each cavity gets its own device, such as "Oven Top" and "Oven Bottom", linked to the oven device. Each cavity device has its own Selected Program select, Start and Abort buttons, temperatures, timers, light, events and sensors. Appliance-wide settings and connectivity stay on the oven device.
+
+- **Remote start:** a cavity can only be controlled from Home Assistant while its dial on the oven is in the remote start position. The cavity's "Remote Start Ready" sensor shows when it is. The cavity's controls are unavailable until then.
+- **Standby:** the oven is in standby unless a cavity's dial is in the remote start position. With the oven's Remote Control setting on Manual Remote Start, it goes back into standby about 15 minutes after the dial was turned there. With Permanent Remote Start it stays ready as long as the dial stays in that position. In standby the display stays on (dimmed), but the oven ignores remote commands, and Home Assistant can't wake it. The cavity controls are unavailable and Remote Start Ready is off. Turn the cavity's dial to the remote start position again to use it.
+- **Running programs:** while a program runs, Setpoint Temperature and Duration can still be changed. Fast Preheat and Start in can't, so they are unavailable. During a delayed start or a pause no setting can be changed. Start is unavailable and a new Selected Program is refused until the program ends or is stopped with Abort.
+- **Upgrading an existing setup:** the oven device's own program controls (Selected Program, Start, Duration, Setpoint Temperature and so on) act on whichever cavity the oven currently has selected, so they are created disabled. If the oven was set up before cavity support was added, those entities stay enabled. Disable them on the oven device and use the cavity devices instead.
+
 ## Remove integration
 
 This integration follows standard integration removal, no extra steps are required.

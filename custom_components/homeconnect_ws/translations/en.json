@@ -461,6 +461,30 @@
       },
       "binary_sensor_alarm_clock_elapsed": {
         "name": "Alarm Clock Elapsed"
+      },
+      "binary_sensor_oven_meatprobe_plugged": {
+        "name": "Meat Probe"
+      },
+      "binary_sensor_oven_preheat_finished": {
+        "name": "Preheat Finished"
+      },
+      "binary_sensor_oven_fast_preheat_finished": {
+        "name": "Fast Preheat Finished"
+      },
+      "binary_sensor_oven_heating_up": {
+        "name": "Heating Up"
+      },
+      "binary_sensor_oven_temperature_too_high": {
+        "name": "Temperature Too High"
+      },
+      "binary_sensor_oven_operating_time_limit": {
+        "name": "Operating Time Limit Reached"
+      },
+      "binary_sensor_oven_locked_while_cooling": {
+        "name": "Locked While Cooling Down"
+      },
+      "binary_sensor_oven_remote_start_ready": {
+        "name": "Remote Start Ready"
       }
     },
     "sensor": {
@@ -1402,7 +1426,11 @@
           "laundrycare_common_program_memory5": "Memory 5",
           "laundrycare_common_program_memory6": "Memory 6",
           "laundrycare_common_program_memory7": "Memory 7",
-          "laundrycare_common_program_memory8": "Memory 8"
+          "laundrycare_common_program_memory8": "Memory 8",
+          "cooking_oven_program_heatingmode_airsousvide": "Air Sous Vide",
+          "cooking_oven_program_heatingmode_convectionbake": "Convection Bake",
+          "cooking_oven_program_heatingmode_convectionroast": "Convection Roast",
+          "cooking_oven_program_heatingmode_proof": "Proof"
         }
       },
       "sensor_rinse_aid": {
@@ -1836,6 +1864,15 @@
       },
       "sensor_machinecare_remaining_runs": {
         "name": "MachineCare remaining runs"
+      },
+      "sensor_oven_cavity_state": {
+        "name": "Cavity State",
+        "state": {
+          "notselectable": "Not Selectable",
+          "off": "Off",
+          "active": "Active",
+          "residualheat": "Residual Heat"
+        }
       }
     },
     "select": {
@@ -2878,7 +2915,11 @@
           "laundrycare_common_program_memory5": "Memory 5",
           "laundrycare_common_program_memory6": "Memory 6",
           "laundrycare_common_program_memory7": "Memory 7",
-          "laundrycare_common_program_memory8": "Memory 8"
+          "laundrycare_common_program_memory8": "Memory 8",
+          "cooking_oven_program_heatingmode_airsousvide": "Air Sous Vide",
+          "cooking_oven_program_heatingmode_convectionbake": "Convection Bake",
+          "cooking_oven_program_heatingmode_convectionroast": "Convection Roast",
+          "cooking_oven_program_heatingmode_proof": "Proof"
         }
       },
       "select_sensitivity_turbidity": {
@@ -3580,6 +3621,9 @@
       },
       "number_setting_alarm_clock_groupe": {
         "name": "Alarm Clock{group_name}"
+      },
+      "number_oven_meatprobe_temperature": {
+        "name": "Meat Probe Target Temperature"
       }
     },
     "light": {
@@ -3682,6 +3726,18 @@
     },
     "not_connected": {
       "message": "Client is not Connected"
+    },
+    "cavity_remote_start_disabled": {
+      "message": "Remote start isn't enabled for the {cavity} cavity. Turn its dial on the oven to the remote start position."
+    },
+    "cavity_option_locked_running": {
+      "message": "This setting can't be changed in the cavity's current state."
+    },
+    "cavity_standby": {
+      "message": "The oven is in standby, and remote commands can't wake it. Turn the {cavity} cavity's dial to the remote start position, then try again."
+    },
+    "cavity_running": {
+      "message": "A program is active in the {cavity} cavity. Abort it before starting or selecting a program."
     }
   }
 }

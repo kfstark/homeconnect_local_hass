@@ -104,6 +104,11 @@ class HCActiveProgram(HCSensor):
 
     @property
     def native_value(self) -> str | None:
+        if self.entity_description.value_fn is not None:
+            program = self.entity_description.value_fn(self._runtime_data)
+            return (
+                self.entity_description.mapping.get(program.name, program.name) if program else None
+            )
         if self._runtime_data.appliance.active_program:
             if self._runtime_data.appliance.active_program.name in self.entity_description.mapping:
                 return self.entity_description.mapping[

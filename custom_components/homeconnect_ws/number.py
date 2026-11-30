@@ -70,4 +70,7 @@ class HCNumber(HCEntity, NumberEntity):
 
     @error_decorator
     async def async_set_native_value(self, value: float) -> None:
+        if self.entity_description.set_value_fn is not None:
+            await self.entity_description.set_value_fn(self._runtime_data, int(value))
+            return
         await self._entity.set_value(int(value))

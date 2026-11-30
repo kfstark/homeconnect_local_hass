@@ -15,3 +15,5 @@ devcontainer.env
 # Home Assistant configuration
 config/*
 !config/configuration.yaml
+# Appliance profiles exported from the Home Connect app contain device keys
+homeconnectdirect-*/

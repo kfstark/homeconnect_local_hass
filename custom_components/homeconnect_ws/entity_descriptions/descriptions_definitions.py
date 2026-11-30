@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple, NotRequired, TypedDict
 
 from homeassistant.components.binary_sensor import BinarySensorEntityDescription
 from homeassistant.components.button import ButtonEntityDescription
@@ -21,6 +21,8 @@ if TYPE_CHECKING:
     from homeassistant.helpers.typing import StateType
     from homeconnect_websocket.entities import Entity as HcEntity
 
+    from custom_components.homeconnect_ws import HCData
+
 
 class ExtraAttributeDict(TypedDict):
     """Dict for extra Attributes."""
@@ -30,6 +32,13 @@ class ExtraAttributeDict(TypedDict):
     value_fn: NotRequired[Callable[[HcEntity], StateType]]
 
 
+class SubDevice(NamedTuple):
+    """Child device of an appliance, e.g. one cavity of a double oven."""
+
+    id: str  # stable id, appended to the parent device identifier
+    name: str  # name suffix, appended to the parent device name
+
+
 class HCEntityDescription(EntityDescription, frozen_or_thawed=True):
     """Description for Base Entity."""
 
@@ -37,6 +46,17 @@ class HCEntityDescription(EntityDescription, frozen_or_thawed=True):
     entities: list[str] | None = None
     available_access: tuple[Access] | None = None
     extra_attributes: list[ExtraAttributeDict] = None
+    # Attach the entity to a child device of the appliance instead of the appliance itself
+    sub_device: SubDevice | None = None
+    # Optional hooks replacing the platform's default behaviour, called with the runtime data:
+    # an extra availability condition
+    available_fn: Callable[[HCData], bool] | None = None
+    # the value to show instead of reading `entity`
+    value_fn: Callable[[HCData], Any] | None = None
+    # the write to perform instead of setting `entity`
+    set_value_fn: Callable[[HCData, Any], Awaitable[None]] | None = None
+    # the action of a button instead of its default
+    press_fn: Callable[[HCData], Awaitable[None]] | None = None
 
 
 class HCSelectEntityDescription(

@@ -50,6 +50,8 @@ class HCBinarySensor(HCEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
+        if self.entity_description.value_fn is not None:
+            return self.entity_description.value_fn(self._runtime_data)
         if self.entity_description.value_on:
             if self._entity.value in self.entity_description.value_on:
                 return True

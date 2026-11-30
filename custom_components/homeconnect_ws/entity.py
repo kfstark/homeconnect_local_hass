@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .helpers import entity_is_available
+from .helpers import entity_is_available, sub_device_info
 
 if TYPE_CHECKING:
     from homeassistant.helpers.device_registry import DeviceInfo
@@ -43,6 +43,10 @@ class HCEntity(CoordinatorEntity, Entity):
         self.entity_description = entity_description
         self._attr_unique_id = f"{runtime_data.appliance.info['deviceID']}-{entity_description.key}"
         self._attr_device_info: DeviceInfo = runtime_data.device_info
+        if entity_description.sub_device is not None:
+            self._attr_device_info = sub_device_info(
+                runtime_data.device_info, entity_description.sub_device
+            )
         if entity_description.translation_key is None:
             self._attr_translation_key = entity_description.key
 
@@ -76,7 +80,12 @@ class HCEntity(CoordinatorEntity, Entity):
             self._runtime_data.coordinator.connected
             or self._runtime_data.appliance.session.connected
         )
-        return conn and entity_is_available(self._entity, self.entity_description.available_access)
+        available = conn and entity_is_available(
+            self._entity, self.entity_description.available_access
+        )
+        if available and self.entity_description.available_fn is not None:
+            available = self.entity_description.available_fn(self._runtime_data)
+        return available
 
     @property
     def extra_state_attributes(self) -> dict:

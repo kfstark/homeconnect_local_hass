@@ -25,6 +25,7 @@ from .descriptions_definitions import (
     HCSwitchEntityDescription,
     _EntityDescriptionsDefinitionsType,
 )
+from .oven_cavities import cavity_placement, generate_oven_cavities
 
 if TYPE_CHECKING:
     from homeconnect_websocket import HomeAppliance
@@ -39,6 +40,7 @@ def generate_oven_status(appliance: HomeAppliance) -> EntityDescriptions:
         group_name = f" {int(group[0])}"
         if len(groups) == 1:
             group_name = ""
+        group_name, sub_device = cavity_placement(appliance, group[0], group_name)
 
         # Water Tank
         entities = (
@@ -54,6 +56,7 @@ def generate_oven_status(appliance: HomeAppliance) -> EntityDescriptions:
                     entities=entities,
                     device_class=SensorDeviceClass.ENUM,
                     options=["unplugged", "empty", "ok"],
+                    sub_device=sub_device,
                 )
             )
 
@@ -68,6 +71,21 @@ def generate_oven_status(appliance: HomeAppliance) -> EntityDescriptions:
                     entity=entity,
                     device_class=SensorDeviceClass.TEMPERATURE,
                     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                    sub_device=sub_device,
+                )
+            )
+
+        entity = f"Cooking.Oven.Status.Cavity.{group[0]}.CurrentTemperatureFahrenheit"
+        if entity in appliance.entities:
+            descriptions["sensor"].append(
+                HCSensorEntityDescription(
+                    key=f"sensor_oven_current_temperature_fahrenheit_{group[0]}",
+                    translation_key="sensor_oven_current_temperature_group",
+                    translation_placeholders={"group_name": group_name},
+                    entity=entity,
+                    device_class=SensorDeviceClass.TEMPERATURE,
+                    native_unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
+                    sub_device=sub_device,
                 )
             )
 
@@ -83,6 +101,7 @@ def generate_oven_event(appliance: HomeAppliance) -> EntityDescriptions:
         group_name = f" {int(group[0])}"
         if len(groups) == 1:
             group_name = ""
+        group_name, sub_device = cavity_placement(appliance, group[0], group_name)
 
         # AlarmClockElapsed
         entity = f"Cooking.Oven.Event.Cavity.{group[0]}.AlarmClockElapsed"
@@ -95,6 +114,7 @@ def generate_oven_event(appliance: HomeAppliance) -> EntityDescriptions:
                     entity=entity,
                     value_on={"Present", "Confirmed"},
                     value_off={"Off"},
+                    sub_device=sub_device,
                 )
             )
 
@@ -110,6 +130,7 @@ def generate_oven_settings(appliance: HomeAppliance) -> EntityDescriptions:
         group_name = f" {int(group[0])}"
         if len(groups) == 1:
             group_name = ""
+        group_name, sub_device = cavity_placement(appliance, group[0], group_name)
 
         # AlarmClock
         entity = f"Cooking.Oven.Setting.Cavity.{group[0]}.AlarmClock"
@@ -124,6 +145,7 @@ def generate_oven_settings(appliance: HomeAppliance) -> EntityDescriptions:
                     native_unit_of_measurement=UnitOfTime.SECONDS,
                     native_max_value=sys.float_info.max,
                     mode=NumberMode.BOX,
+                    sub_device=sub_device,
                 )
             )
 
@@ -430,6 +452,7 @@ COOKING_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         generate_hob_zones,
         generate_oven_event,
         generate_oven_settings,
+        generate_oven_cavities,
     ],
     "number": [
         HCNumberEntityDescription(

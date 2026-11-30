@@ -38,7 +38,11 @@ class HCButton(HCEntity, ButtonEntity):
     _entity: Command
     entity_description: HCButtonEntityDescription
 
+    @error_decorator
     async def async_press(self) -> None:
+        if self.entity_description.press_fn is not None:
+            await self.entity_description.press_fn(self._runtime_data)
+            return
         await self._entity.set_value(True)
 
 
@@ -51,9 +55,13 @@ class HCStartButton(HCEntity, ButtonEntity):
     @property
     def available(self) -> bool:
         available = super().available
-        available &= self._runtime_data.appliance.selected_program is not None
+        if self.entity_description.available_fn is None:
+            available &= self._runtime_data.appliance.selected_program is not None
         return available
 
     @error_decorator
     async def async_press(self) -> None:
+        if self.entity_description.press_fn is not None:
+            await self.entity_description.press_fn(self._runtime_data)
+            return
         await self._runtime_data.appliance.selected_program.start()

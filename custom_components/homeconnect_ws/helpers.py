@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.service import async_extract_config_entry_ids
 from homeconnect_websocket.errors import AccessError, CodeResponsError, NotConnectedError
 
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 
     from . import HCConfigEntry, HCData
     from .entity import HCEntity
+    from .entity_descriptions.descriptions_definitions import SubDevice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +47,20 @@ def create_entities(
                 else:
                     entities.add(entity)
     return entities
+
+
+def sub_device_info(parent: DeviceInfo, sub_device: SubDevice) -> DeviceInfo:
+    """Build the DeviceInfo of a child device, linked to the parent via via_device."""
+    parent_identifier = next(iter(parent["identifiers"]))
+    device_info = DeviceInfo(
+        identifiers={(parent_identifier[0], f"{parent_identifier[1]}-{sub_device.id}")},
+        name=f"{parent['name']} {sub_device.name}" if parent.get("name") else sub_device.name,
+        via_device=parent_identifier,
+    )
+    for key in ("manufacturer", "model", "model_id"):
+        if key in parent:
+            device_info[key] = parent[key]
+    return device_info
 
 
 def merge_dicts(*args: dict[str, list]) -> dict[str, list]:

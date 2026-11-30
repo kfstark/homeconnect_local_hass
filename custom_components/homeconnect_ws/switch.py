@@ -54,6 +54,9 @@ class HCSwitch(HCEntity, SwitchEntity):
 
     @error_decorator
     async def async_turn_on(self, **kwargs: Any) -> None:
+        if self.entity_description.set_value_fn is not None:
+            await self.entity_description.set_value_fn(self._runtime_data, True)  # noqa: FBT003
+            return
         if self._value_mapping:
             await self._entity.set_value(self._value_mapping[0])
         else:
@@ -61,6 +64,9 @@ class HCSwitch(HCEntity, SwitchEntity):
 
     @error_decorator
     async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.entity_description.set_value_fn is not None:
+            await self.entity_description.set_value_fn(self._runtime_data, False)  # noqa: FBT003
+            return
         if self._value_mapping:
             await self._entity.set_value(self._value_mapping[1])
         else:

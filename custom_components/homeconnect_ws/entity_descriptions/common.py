@@ -115,8 +115,8 @@ def generate_door_state(appliance: HomeAppliance) -> HCSensorEntityDescription |
     return None
 
 
-def generate_program(appliance: HomeAppliance) -> EntityDescriptions:
-    """Get Door program select and sensor description."""
+def get_program_mapping(appliance: HomeAppliance) -> dict[str, str]:
+    """Get program name -> display/translation key, sorted by program name."""
     pattern = re.compile(r"^BSH\.Common\.Program\.Favorite\.(.*)$")
 
     programs = {}
@@ -138,10 +138,15 @@ def generate_program(appliance: HomeAppliance) -> EntityDescriptions:
     # sort programs
     programs_keys = list(programs.keys())
     programs_keys.sort()
-    sorted_programs = {i: programs[i] for i in programs_keys}
+    return {i: programs[i] for i in programs_keys}
+
+
+def generate_program(appliance: HomeAppliance) -> EntityDescriptions:
+    """Get Door program select and sensor description."""
+    sorted_programs = get_program_mapping(appliance)
 
     descriptions = EntityDescriptions()
-    if programs:
+    if sorted_programs:
         descriptions["active_program"] = [
             HCSensorEntityDescription(
                 key="sensor_active_program",
