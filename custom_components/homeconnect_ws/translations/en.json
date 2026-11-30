@@ -218,6 +218,12 @@
       },
       "switch_hob_energy_consumption_indication": {
         "name": "Energy Consumption indication"
+      },
+      "switch_oven_display_standby_dimmed": {
+        "name": "Dim Display in Standby"
+      },
+      "switch_oven_convection_conversion": {
+        "name": "Convection Conversion"
       }
     },
     "binary_sensor": {
@@ -461,6 +467,27 @@
       },
       "binary_sensor_alarm_clock_elapsed": {
         "name": "Alarm Clock Elapsed"
+      },
+      "binary_sensor_oven_meatprobe_plugged": {
+        "name": "Meat Probe"
+      },
+      "binary_sensor_oven_sabbath_finished": {
+        "name": "Sabbath Finished"
+      },
+      "binary_sensor_oven_appliance_error": {
+        "name": "Appliance Error"
+      },
+      "binary_sensor_remote_control_active": {
+        "name": "Remote Control Active"
+      },
+      "binary_sensor_local_control_active": {
+        "name": "Local Control Active"
+      },
+      "binary_sensor_backend_connected": {
+        "name": "Cloud Connected"
+      },
+      "binary_sensor_software_update_available": {
+        "name": "Software Update Available"
       }
     },
     "sensor": {
@@ -3483,6 +3510,19 @@
           "turnofflight": "Turn off",
           "keeplighton": "Keep on"
         }
+      },
+      "select_oven_cavity": {
+        "name": "Cavity"
+      },
+      "select_oven_clock_display": {
+        "name": "Clock Display"
+      },
+      "select_time_format": {
+        "name": "Time Format",
+        "state": {
+          "24hours": "24 Hours",
+          "12hours": "12 Hours"
+        }
       }
     },
     "button": {
@@ -3515,6 +3555,9 @@
       },
       "button_water_filter_reset": {
         "name": "Water filter reset"
+      },
+      "button_deactivate_remote_control": {
+        "name": "Deactivate Remote Control"
       }
     },
     "number": {
@@ -3580,6 +3623,12 @@
       },
       "number_setting_alarm_clock_groupe": {
         "name": "Alarm Clock{group_name}"
+      },
+      "number_oven_meatprobe_temperature": {
+        "name": "Meat Probe Target Temperature"
+      },
+      "number_oven_sound_volume": {
+        "name": "Sound Volume"
       }
     },
     "light": {

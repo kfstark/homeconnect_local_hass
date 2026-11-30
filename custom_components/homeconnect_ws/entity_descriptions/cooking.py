@@ -6,6 +6,7 @@ import re
 import sys
 from typing import TYPE_CHECKING
 
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.switch import SwitchDeviceClass
@@ -440,6 +441,28 @@ COOKING_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             mode=NumberMode.AUTO,
         ),
         HCNumberEntityDescription(
+            key="number_oven_setpoint_temperature_fahrenheit",
+            translation_key="number_oven_setpoint_temperature",
+            entity="Cooking.Oven.Option.SetpointTemperatureFahrenheit",
+            device_class=NumberDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
+            mode=NumberMode.AUTO,
+        ),
+        HCNumberEntityDescription(
+            key="number_oven_meatprobe_temperature_fahrenheit",
+            translation_key="number_oven_meatprobe_temperature",
+            entity="Cooking.Oven.Option.MeatProbeTemperatureFahrenheit",
+            device_class=NumberDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
+            mode=NumberMode.AUTO,
+        ),
+        HCNumberEntityDescription(
+            key="number_oven_sound_volume",
+            entity="Cooking.Oven.Setting.SoundVolume",
+            entity_category=EntityCategory.CONFIG,
+            mode=NumberMode.AUTO,
+        ),
+        HCNumberEntityDescription(
             key="number_oven_display_brightness",
             entity="Cooking.Oven.Setting.DisplayBrightness",
             entity_category=EntityCategory.CONFIG,
@@ -474,6 +497,16 @@ COOKING_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             key="select_oven_level",
             entity="Cooking.Oven.Option.Level",
             has_state_translation=True,
+        ),
+        HCSelectEntityDescription(
+            key="select_oven_cavity",
+            entity="Cooking.Oven.Option.CavitySelector",
+        ),
+        HCSelectEntityDescription(
+            key="select_oven_clock_display",
+            entity="Cooking.Oven.Setting.ClockDisplay",
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
         ),
         HCSelectEntityDescription(
             key="select_oven_used_heating_mode",
@@ -569,6 +602,18 @@ COOKING_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             entity_category=EntityCategory.CONFIG,
         ),
         HCSwitchEntityDescription(
+            key="switch_oven_display_standby_dimmed",
+            entity="Cooking.Oven.Setting.DisplayStandbyDimmed",
+            device_class=SwitchDeviceClass.SWITCH,
+            entity_category=EntityCategory.CONFIG,
+        ),
+        HCSwitchEntityDescription(
+            key="switch_oven_convection_conversion",
+            entity="Cooking.Oven.Setting.ConvectionConversion",
+            device_class=SwitchDeviceClass.SWITCH,
+            entity_category=EntityCategory.CONFIG,
+        ),
+        HCSwitchEntityDescription(
             key="switch_hood_boost",
             entity="Cooking.Common.Option.Hood.Boost",
             device_class=SwitchDeviceClass.SWITCH,
@@ -610,5 +655,25 @@ COOKING_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             entity_category=EntityCategory.CONFIG,
         ),
     ],
-    "binary_sensor": [],
+    "binary_sensor": [
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_oven_meatprobe_plugged",
+            entity="Cooking.Oven.Status.MeatprobePlugged",
+            device_class=BinarySensorDeviceClass.PLUG,
+        ),
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_oven_sabbath_finished",
+            entity="Cooking.Oven.Event.FinishSabbath",
+            value_on={"Present", "Confirmed"},
+            value_off={"Off"},
+        ),
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_oven_appliance_error",
+            entity="Cooking.Oven.Event.ApplianceModuleError",
+            device_class=BinarySensorDeviceClass.PROBLEM,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_on={"Present", "Confirmed"},
+            value_off={"Off"},
+        ),
+    ],
 }

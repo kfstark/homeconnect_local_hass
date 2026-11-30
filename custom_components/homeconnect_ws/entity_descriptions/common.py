@@ -195,6 +195,12 @@ def generate_temperature_unit(appliance: HomeAppliance) -> HCSelectEntityDescrip
 COMMON_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
     "button": [
         HCButtonEntityDescription(
+            key="button_deactivate_remote_control",
+            entity="BSH.Common.Command.DeactivateRemoteControl",
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
+        ),
+        HCButtonEntityDescription(
             key="button_abort_program",
             entity="BSH.Common.Command.AbortProgram",
         ),
@@ -212,6 +218,34 @@ COMMON_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         ),
     ],
     "binary_sensor": [
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_remote_control_active",
+            entity="BSH.Common.Status.RemoteControlActive",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        ),
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_local_control_active",
+            entity="BSH.Common.Status.LocalControlActive",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        ),
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_backend_connected",
+            entity="BSH.Common.Status.BackendConnected",
+            device_class=BinarySensorDeviceClass.CONNECTIVITY,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        ),
+        HCBinarySensorEntityDescription(
+            key="binary_sensor_software_update_available",
+            entity="BSH.Common.Event.SoftwareUpdateAvailable",
+            device_class=BinarySensorDeviceClass.UPDATE,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+            value_on={"Present"},
+            value_off={"Off", "Confirmed"},
+        ),
         HCBinarySensorEntityDescription(
             key="binary_sensor_door_state",
             entity="BSH.Common.Status.DoorState",
@@ -271,6 +305,13 @@ COMMON_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         ),
     ],
     "select": [
+        HCSelectEntityDescription(
+            key="select_time_format",
+            entity="BSH.Common.Setting.TimeFormat",
+            has_state_translation=True,
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
+        ),
         HCSelectEntityDescription(
             key="select_remote_control_level",
             entity="BSH.Common.Setting.RemoteControlLevel",
